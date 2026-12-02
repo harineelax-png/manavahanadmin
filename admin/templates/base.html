@@ -11,6 +11,10 @@
 </head>
 <body>
   <div class="app-wrapper">
+    <div class="page-preloader" id="pagePreloader" aria-label="Loading MANA Vahanamitra">
+      <div class="preloader-brand"><span>Mana</span><span>Vahanamitra</span></div>
+      <span class="preloader-spinner" aria-hidden="true"></span>
+    </div>
     <!-- MOBILE BACKDROP OVERLAY -->
     <div class="mobile-sidebar-overlay" id="mobileSidebarOverlay"></div>
 
@@ -25,6 +29,9 @@
             <div class="brand-tagline">BE PREPARED • BE PROTECTED</div>
           </div>
         </a>
+        <button class="btn-sidebar-close" id="sidebarCloseBtn" type="button" aria-label="Close Navigation">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
       </div>
 
       <!-- NAVIGATION LINKS -->
@@ -129,7 +136,7 @@
           <span class="nav-tooltip">Payment Details</span>
         </a>
 
-        <!-- 10. Payment Setting -->
+        <!-- Payment Settings temporarily hidden from the sidebar.
         <a href="{{ url_for('payment_settings') }}" class="nav-item {% if active_page == 'payment_settings' %}active{% endif %}">
           <div class="nav-icon-wrapper">
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75"/></svg>
@@ -138,6 +145,7 @@
           <span class="nav-label">Payment Settings</span>
           <span class="nav-tooltip">Payment Settings</span>
         </a>
+        -->
 
         <!-- 11. User Notification -->
         <a href="{{ url_for('notifications') }}" class="nav-item {% if active_page == 'notifications' %}active{% endif %}">
@@ -167,7 +175,7 @@
       <header class="app-header">
         <div class="header-left">
           <!-- HAMBURGER BUTTON -->
-          <button class="btn-hamburger" id="hamburgerBtn" title="Toggle Sidebar Navigation" aria-label="Toggle Navigation">
+          <button class="btn-hamburger" id="hamburgerBtn" title="Toggle Sidebar Navigation" aria-label="Toggle Navigation" aria-controls="appSidebar" aria-expanded="false">
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
           </button>
 

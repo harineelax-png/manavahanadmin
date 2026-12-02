@@ -23,22 +23,28 @@
   // 2. SIDEBAR TOGGLE & PERSISTENCE
   const sidebar = document.getElementById('appSidebar');
   const hamburgerBtn = document.getElementById('hamburgerBtn');
+  const sidebarCloseBtn = document.getElementById('sidebarCloseBtn');
   const mobileOverlay = document.getElementById('mobileSidebarOverlay');
+
+  function setMobileSidebarOpen(open) {
+    if (!sidebar) return;
+    sidebar.classList.toggle('mobile-open', open);
+    if (mobileOverlay) mobileOverlay.classList.toggle('show', open);
+    if (hamburgerBtn) hamburgerBtn.setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('sidebar-open', open);
+  }
 
   // Restore collapsed state on desktop
   const isCollapsed = localStorage.getItem('mv_sidebar_collapsed') === 'true';
   if (isCollapsed && window.innerWidth > 992 && sidebar) {
     sidebar.classList.add('collapsed');
   }
+  if (window.innerWidth <= 992 && sidebar) sidebar.classList.remove('collapsed');
 
   function toggleSidebar() {
     if (!sidebar) return;
     if (window.innerWidth <= 992) {
-      // Mobile drawer
-      sidebar.classList.toggle('mobile-open');
-      if (mobileOverlay) {
-        mobileOverlay.classList.toggle('show');
-      }
+      setMobileSidebarOpen(!sidebar.classList.contains('mobile-open'));
     } else {
       // Desktop collapse
       sidebar.classList.toggle('collapsed');
@@ -50,12 +56,35 @@
     hamburgerBtn.addEventListener('click', toggleSidebar);
   }
 
+  if (sidebarCloseBtn) {
+    sidebarCloseBtn.addEventListener('click', () => setMobileSidebarOpen(false));
+  }
+
   if (mobileOverlay) {
     mobileOverlay.addEventListener('click', () => {
-      if (sidebar) sidebar.classList.remove('mobile-open');
-      mobileOverlay.classList.remove('show');
+      setMobileSidebarOpen(false);
     });
   }
+
+  if (sidebar) {
+    sidebar.querySelectorAll('.nav-item').forEach(link => {
+      link.addEventListener('click', () => {
+        if (window.innerWidth <= 992) setMobileSidebarOpen(false);
+      });
+    });
+  }
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && sidebar && sidebar.classList.contains('mobile-open')) {
+      setMobileSidebarOpen(false);
+      if (hamburgerBtn) hamburgerBtn.focus();
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 992) setMobileSidebarOpen(false);
+    else if (sidebar) sidebar.classList.remove('collapsed');
+  });
 
   // 3. CLIENT-SIDE SEARCH & FILTER ACROSS ALL TABLES
   const searchInputs = document.querySelectorAll('.search-input');
@@ -177,40 +206,6 @@
     document.body.removeChild(downloadLink);
   };
 
-  // 5. MODAL SYSTEM
-  window.openModal = function (modalId) {
-    const modal = document.getElementById(modalId);
-    if (modal) {
-      modal.classList.add('show');
-      document.body.style.overflow = 'hidden';
-    }
-  };
-
-  window.closeModal = function (modalId) {
-    const modal = document.getElementById(modalId);
-    if (modal) {
-      modal.classList.remove('show');
-      document.body.style.overflow = '';
-    }
-  };
-
-  // Close modal on backdrop click
-  document.addEventListener('click', function (e) {
-    if (e.target.classList.contains('modal-backdrop')) {
-      e.target.classList.remove('show');
-      document.body.style.overflow = '';
-    }
-  });
-
-  // Close modal on Esc key
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') {
-      const openModals = document.querySelectorAll('.modal-backdrop.show');
-      openModals.forEach(m => m.classList.remove('show'));
-      document.body.style.overflow = '';
-    }
-  });
-
   // Auto-dismiss alerts after 4s
   setTimeout(() => {
     const alerts = document.querySelectorAll('.alert');
@@ -220,5 +215,15 @@
       setTimeout(() => alert.remove(), 400);
     });
   }, 4000);
+
+  const preloader = document.getElementById('pagePreloader');
+  if (preloader) {
+    const hidePreloader = () => {
+      preloader.classList.add('is-hidden');
+      window.setTimeout(() => preloader.remove(), 350);
+    };
+    if (document.readyState === 'complete') window.setTimeout(hidePreloader, 250);
+    else window.addEventListener('load', () => window.setTimeout(hidePreloader, 250), { once: true });
+  }
 
 })();

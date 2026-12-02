@@ -27,10 +27,10 @@
 
       <div class="toolbar-right">
         <!-- Add New Ad Button -->
-        <button class="btn btn-primary" onclick="openAddAdModal()">
+        <a class="btn btn-primary" href="{{ url_for('ads', form='create') }}">
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.5v15m7.5-7.5h-15"/></svg>
           Create New Ad
-        </button>
+        </a>
 
         <!-- Download CSV Button -->
         <button class="btn btn-secondary" onclick="exportTableToCSV('adsTable', 'mana_advertisements_export')">
@@ -90,8 +90,8 @@
           <td style="font-size: 12px; color: var(--text-muted);">{{ ad.created_at }}</td>
           <td class="no-export">
             <div style="display: flex; gap: 8px;">
-              <button class="btn btn-secondary btn-sm" onclick='openEditAdModal({{ ad|tojson }})'>Edit</button>
-              <form method="POST" action="{{ url_for('delete_ad', ad_id=ad.id) }}" onsubmit="return confirm('Delete this advertisement campaign?');" style="display: inline;">
+              <a class="btn btn-secondary btn-sm" href="{{ url_for('ads', form='edit', id=ad.id) }}">Edit</a>
+              <form method="POST" action="{{ url_for('delete_ad', ad_id=ad.id) }}" style="display: inline;">
                 <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
               </form>
             </div>
@@ -103,90 +103,4 @@
   </div>
 </div>
 
-<!-- ADD / EDIT AD MODAL -->
-<div class="modal-backdrop" id="adModal">
-  <div class="modal-card">
-    <div class="modal-header">
-      <div class="modal-title" id="adModalTitle">Create New Advertisement</div>
-      <button type="button" class="btn btn-secondary btn-icon" onclick="closeModal('adModal')">&times;</button>
-    </div>
-    <form method="POST" action="{{ url_for('save_ad') }}" id="adForm">
-      <input type="hidden" name="ad_id" id="ad_id" value="">
-      <div class="modal-body">
-        <div class="form-group">
-          <label class="form-label">Ad Title / Campaign Name</label>
-          <input type="text" name="title" id="ad_title" class="form-control" placeholder="e.g. Monsoon QR Safety Drive" required>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">Media Type</label>
-            <select name="media_type" id="ad_media_type" class="form-control">
-              <option value="Image">Image Banner</option>
-              <option value="Video">Video Ad (MP4 / Short)</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Placement Slot</label>
-            <select name="placement" id="ad_placement" class="form-control">
-              <option value="Home Banner Top">Home Banner Top</option>
-              <option value="Onboarding Carousel">Onboarding Carousel</option>
-              <option value="Plans Page Banner">Plans Page Banner</option>
-              <option value="Vehicle Details Footer">Vehicle Details Footer</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">Media Asset</label>
-            <select name="media_url" id="ad_media_url" class="form-control">
-              <option value="/static/media/ad_monsoon.svg">Monsoon Campaign Banner</option>
-              <option value="/static/media/ad_qr_video.svg">Smart QR Shield (Video)</option>
-              <option value="/static/media/ad_ev_offer.svg">EV Owner Shield Banner</option>
-              <option value="/static/media/ad_sos_video.svg">Emergency SOS Demo (Video)</option>
-              <option value="/static/media/ad_insurance.svg">Instant Insurance Renewal</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Status</label>
-            <select name="status" id="ad_status" class="form-control">
-              <option value="Active">Active</option>
-              <option value="Paused">Paused</option>
-            </select>
-          </div>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" onclick="closeModal('adModal')">Cancel</button>
-        <button type="submit" class="btn btn-primary">Save Advertisement</button>
-      </div>
-    </form>
-  </div>
-</div>
-{% endblock %}
-
-{% block extra_scripts %}
-<script>
-  function openAddAdModal() {
-    document.getElementById('adModalTitle').innerText = 'Create New Advertisement';
-    document.getElementById('ad_id').value = '';
-    document.getElementById('ad_title').value = '';
-    document.getElementById('ad_media_type').value = 'Image';
-    document.getElementById('ad_placement').value = 'Home Banner Top';
-    document.getElementById('ad_status').value = 'Active';
-    openModal('adModal');
-  }
-
-  function openEditAdModal(ad) {
-    document.getElementById('adModalTitle').innerText = 'Edit Advertisement';
-    document.getElementById('ad_id').value = ad.id;
-    document.getElementById('ad_title').value = ad.title;
-    document.getElementById('ad_media_type').value = ad.media_type;
-    document.getElementById('ad_placement').value = ad.placement;
-    document.getElementById('ad_media_url').value = ad.media_url;
-    document.getElementById('ad_status').value = ad.status;
-    openModal('adModal');
-  }
-</script>
 {% endblock %}

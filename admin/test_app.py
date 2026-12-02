@@ -201,6 +201,30 @@ class AdminPanelTestCase(unittest.TestCase):
         self.assertIn("Sender Image", html)
         self.assertIn("Sent At", html)
 
+    def test_12_full_page_forms_and_details(self):
+        screen_urls = [
+            "/ads?form=create",
+            f"/ads?form=edit&id={store.ads[0]['id']}",
+            "/employees?form=create",
+            f"/employees?form=edit&id={store.employees[0]['id']}",
+            "/plans?form=create",
+            f"/plans?form=edit&id={store.plans[0]['id']}",
+            "/promo-codes?form=create",
+            f"/promo-codes?form=edit&id={store.promo_codes[0]['id']}",
+            f"/users?vehicles={store.users[0]['id']}",
+            f"/vehicles?detail={store.vehicles[0]['id']}",
+            f"/notifications?detail={store.notifications[0]['sno']}",
+            f"/promo-codes/{store.promo_codes[0]['id']}/usage",
+        ]
+
+        for url in screen_urls:
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 200)
+                html = response.data.decode("utf-8")
+                self.assertNotIn("modal-backdrop", html)
+                self.assertIn("Back to list", html)
+
 
 if __name__ == "__main__":
     unittest.main()

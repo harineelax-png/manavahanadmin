@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}{{ screen_title }}{% endblock %}
+{% block page_title %}{{ screen_title }}{% endblock %}
+{% block page_subtitle %}{{ screen_subtitle }}{% endblock %}
+
+{% block content %}
+<section class="card">
+  <div class="page-screen-header">
+    <h2 class="card-title">{{ screen_title }}</h2>
+    <a class="btn btn-secondary" href="{{ url_for(list_endpoint) }}">Back to list</a>
+  </div>
+  <form method="POST" action="{{ url_for(post_endpoint) }}">
+    {% for name, value in hidden_fields %}
+      <input type="hidden" name="{{ name }}" value="{{ value }}">
+    {% endfor %}
+    <div class="page-screen-body">
+      <div class="form-row">
+        {% for field in fields %}
+          <div class="form-group">
+            <label class="form-label" for="field-{{ field.name }}">{{ field.label }}</label>
+            {% if field.type == 'select' %}
+              <select id="field-{{ field.name }}" name="{{ field.name }}" class="form-control" {% if field.required %}required{% endif %}>
+                {% for value, label in field.options %}
+                  <option value="{{ value }}" {% if value|string == field.value|string %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            {% else %}
+              <input id="field-{{ field.name }}" type="{{ field.type|default('text') }}" name="{{ field.name }}" class="form-control" value="{{ field.value if field.value is not none else '' }}" placeholder="{{ field.placeholder|default('') }}" {% if field.required %}required{% endif %} {% if field.readonly %}readonly{% endif %} {% if field.min is not none %}min="{{ field.min }}"{% endif %}>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+      <div class="toolbar-right">
+        <a class="btn btn-secondary" href="{{ url_for(list_endpoint) }}">Cancel</a>
+        <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+      </div>
+    </div>
+  </form>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+{% if calculated_fields %}
+<script>
+  function updateCalculatedValue() {
+    const first = Number(document.getElementById('field-{{ calculated_fields[0] }}').value) || 0;
+    const second = Number(document.getElementById('field-{{ calculated_fields[1] }}').value) || 0;
+    document.getElementById('field-{{ calculated_fields[2] }}').value = Math.max(0, first - second);
+  }
+  document.getElementById('field-{{ calculated_fields[0] }}').addEventListener('input', updateCalculatedValue);
+  document.getElementById('field-{{ calculated_fields[1] }}').addEventListener('input', updateCalculatedValue);
+</script>
+{% endif %}
+{% endblock %}

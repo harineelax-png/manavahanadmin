@@ -84,9 +84,9 @@
           <td style="color: var(--text-secondary);">{{ n.primary_3 }}</td>
           <td style="font-size: 12px; color: var(--text-muted); white-space: nowrap;">{{ n.sent_at }}</td>
           <td class="no-export">
-            <button class="btn btn-secondary btn-sm" onclick='viewFullNotificationModal({{ n|tojson }})'>
+            <a class="btn btn-secondary btn-sm" href="{{ url_for('notifications', detail=n.sno) }}">
               Inspect
-            </button>
+            </a>
           </td>
         </tr>
         {% endfor %}
@@ -95,76 +95,4 @@
   </div>
 </div>
 
-<!-- INSPECT NOTIFICATION DETAIL MODAL -->
-<div class="modal-backdrop" id="notifDetailModal">
-  <div class="modal-card" style="max-width: 680px;">
-    <div class="modal-header">
-      <div class="modal-title" id="notifModalTitle">Incident Alert Inspection</div>
-      <button type="button" class="btn btn-secondary btn-icon" onclick="closeModal('notifDetailModal')">&times;</button>
-    </div>
-    <div class="modal-body" id="notifModalBody">
-      <!-- Injected by JavaScript -->
-    </div>
-    <div class="modal-footer">
-      <button type="button" class="btn btn-secondary" onclick="closeModal('notifDetailModal')">Close</button>
-    </div>
-  </div>
-</div>
-{% endblock %}
-
-{% block extra_scripts %}
-<script>
-  function viewFullNotificationModal(n) {
-    document.getElementById('notifModalTitle').innerHTML = `
-      <span>Incident: <strong style="color:#dc2626;">${n.title}</strong></span>
-    `;
-
-    const html = `
-      <div style="display: flex; flex-direction: column; gap: 16px; font-size: 13.5px;">
-        <div style="background: rgba(220, 38, 38, 0.08); border: 1px solid rgba(220, 38, 38, 0.25); border-radius: var(--radius-md); padding: 14px;">
-          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 10px;">
-            <div class="avatar-initials" style="background-color: ${n.sender_color};">${n.sender_image}</div>
-            <div>
-              <div style="font-weight: 700; font-size: 15px;">Sender: ${n.sender_name}</div>
-              <div style="font-size: 12px; color: var(--text-muted);">Phone: ${n.sender_phone}</div>
-            </div>
-          </div>
-          <div><strong>Location / Note:</strong> ${n.contact_info}</div>
-          <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Sent At: ${n.sent_at}</div>
-        </div>
-
-        <div style="background: var(--bg-surface-elevated); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 14px;">
-          <h4 style="font-size: 13px; text-transform: uppercase; color: var(--brand-green); margin-bottom: 10px;">🚗 Target Vehicle & Owner</h4>
-          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
-            <div><strong>Registration:</strong> <span style="font-family: monospace; font-weight:700;">${n.reg_number}</span></div>
-            <div><strong>Owner Name:</strong> ${n.owner}</div>
-            <div><strong>QR Code:</strong> <code>${n.qr_code}</code></div>
-          </div>
-        </div>
-
-        <div style="background: var(--bg-surface-elevated); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 14px;">
-          <h4 style="font-size: 13px; text-transform: uppercase; color: #dc2626; margin-bottom: 10px;">🚨 Emergency Dispatched Contacts</h4>
-          <div style="margin-bottom: 8px;"><strong>Emergency Contact:</strong> ${n.contact_name} (${n.relation})</div>
-          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
-            <div style="background: var(--bg-surface); padding: 8px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-              <div style="font-size: 10px; color: var(--text-muted); font-weight: 700;">PRIMARY 1</div>
-              <div style="font-weight: 800; color: #dc2626;">${n.primary_1}</div>
-            </div>
-            <div style="background: var(--bg-surface); padding: 8px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-              <div style="font-size: 10px; color: var(--text-muted); font-weight: 700;">PRIMARY 2</div>
-              <div style="font-weight: 800;">${n.primary_2}</div>
-            </div>
-            <div style="background: var(--bg-surface); padding: 8px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-              <div style="font-size: 10px; color: var(--text-muted); font-weight: 700;">PRIMARY 3</div>
-              <div style="font-weight: 800;">${n.primary_3}</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    `;
-
-    document.getElementById('notifModalBody').innerHTML = html;
-    openModal('notifDetailModal');
-  }
-</script>
 {% endblock %}

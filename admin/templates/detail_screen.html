@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}{{ screen_title }}{% endblock %}
+{% block page_title %}{{ screen_title }}{% endblock %}
+{% block page_subtitle %}{{ screen_subtitle }}{% endblock %}
+
+{% block content %}
+<section class="card">
+  <div class="page-screen-header">
+    <h2 class="card-title">{{ screen_title }}</h2>
+    <a class="btn btn-secondary" href="{{ url_for(list_endpoint) }}">Back to list</a>
+  </div>
+  <div class="page-screen-body">
+    {% for section in detail_sections %}
+      <section class="detail-section">
+        <h3 class="card-title" style="margin-bottom: 14px;">{{ section.title }}</h3>
+        <dl class="detail-grid">
+          {% for label, value in section.fields %}
+            <div class="detail-field">
+              <dt>{{ label }}</dt>
+              <dd>{{ value if value else 'N/A' }}</dd>
+            </div>
+          {% endfor %}
+        </dl>
+      </section>
+    {% endfor %}
+    {% if usage_rows is defined %}
+      <div class="table-responsive" style="margin-top: 20px;">
+        <table class="data-table">
+          <thead><tr><th>#</th><th>User</th><th>Plan</th><th>Vehicle</th><th>Promo Code</th><th>Discount</th><th>Plan Price</th><th>Final Amount</th><th>Used At</th></tr></thead>
+          <tbody>
+            {% for usage in usage_rows %}
+              <tr><td>{{ usage.sno }}</td><td>{{ usage.user }}</td><td>{{ usage.plan }}</td><td>{{ usage.vehicle }}</td><td>{{ usage.promo_code }}</td><td>₹{{ usage.discount }}</td><td>₹{{ usage.plan_price }}</td><td>₹{{ usage.final_amount }}</td><td>{{ usage.used_at }}</td></tr>
+            {% else %}
+              <tr><td colspan="9" style="text-align:center; padding:24px; color:var(--text-muted);">No users have redeemed this code yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <button class="btn btn-secondary" style="margin-top: 16px;" onclick="exportTableToCSV('promoUsageTable', 'promo_usage_breakdown')">Download Usage CSV</button>
+      <table id="promoUsageTable" hidden>
+        <thead><tr><th>#</th><th>User</th><th>Plan</th><th>Vehicle</th><th>Promo Code</th><th>Discount</th><th>Plan Price</th><th>Final Amount</th><th>Used At</th></tr></thead>
+        <tbody>{% for usage in usage_rows %}<tr>{% for value in [usage.sno, usage.user, usage.plan, usage.vehicle, usage.promo_code, usage.discount, usage.plan_price, usage.final_amount, usage.used_at] %}<td>{{ value }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+      </table>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

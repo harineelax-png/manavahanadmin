@@ -91,10 +91,10 @@
             <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">{{ veh.puc.cert_no }}</div>
           </td>
           <td class="no-export">
-            <button class="btn btn-primary btn-sm" onclick="showVehicleDetails('{{ veh.id }}')">
+            <a class="btn btn-primary btn-sm" href="{{ url_for('vehicles', detail=veh.id) }}">
               <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
               View Details
-            </button>
+            </a>
           </td>
         </tr>
         {% endfor %}
@@ -103,95 +103,4 @@
   </div>
 </div>
 
-<!-- VIEW VEHICLE DETAILS MODAL (ALL DATA + USER EMERGENCY CONTACTS) -->
-<div class="modal-backdrop" id="vehicleDetailsModal">
-  <div class="modal-card" style="max-width: 720px;">
-    <div class="modal-header">
-      <div class="modal-title" id="vehicleModalTitle">Vehicle Specification & Emergency Contacts</div>
-      <button type="button" class="btn btn-secondary btn-icon" onclick="closeModal('vehicleDetailsModal')">&times;</button>
-    </div>
-    <div class="modal-body" id="vehicleModalBody">
-      <!-- Injected by JavaScript -->
-    </div>
-    <div class="modal-footer">
-      <button type="button" class="btn btn-secondary" onclick="closeModal('vehicleDetailsModal')">Close</button>
-    </div>
-  </div>
-</div>
-{% endblock %}
-
-{% block extra_scripts %}
-<script>
-  const vehiclesMap = {{ vehicles_by_id|tojson }};
-  const usersMap = {{ users_by_id|tojson }};
-
-  function showVehicleDetails(vehicleId) {
-    const v = vehiclesMap[vehicleId];
-    if (!v) return;
-
-    const u = usersMap[v.user_id] || {};
-    const ec = u.emergency_contacts || {};
-
-    document.getElementById('vehicleModalTitle').innerHTML = `
-      <span>Details: <strong style="color:var(--brand-green);">${v.reg_number}</strong> (${v.owner})</span>
-    `;
-
-    const html = `
-      <div style="display: flex; flex-direction: column; gap: 20px;">
-        <!-- SECTION 1: VEHICLE SPECIFICATIONS -->
-        <div>
-          <h4 style="font-size: 13px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
-            🚗 Vehicle Specifications & Compliance
-          </h4>
-          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; background: var(--bg-surface-elevated); padding: 16px; border-radius: var(--radius-md); border: 1px solid var(--border-color); font-size: 13px;">
-            <div><strong>Registration:</strong> <span style="font-family: monospace; font-weight: 700;">${v.reg_number}</span></div>
-            <div><strong>Vehicle Type:</strong> <span class="badge badge-info">${v.type}</span></div>
-            <div><strong>Make & Model:</strong> ${v.model}</div>
-            <div><strong>Color:</strong> ${v.color}</div>
-            <div><strong>Fuel Type:</strong> ${v.fuel_type}</div>
-            <div><strong>RTO Authority:</strong> ${v.rto}</div>
-            <div><strong>Chassis No:</strong> <code style="font-size: 11px;">${v.chassis_no}</code></div>
-            <div><strong>Engine No:</strong> <code style="font-size: 11px;">${v.engine_no}</code></div>
-            <div><strong>QR Shield Code:</strong> <span class="badge badge-success" style="font-family: monospace;">${v.qr_code}</span></div>
-            <div><strong>Insurance Policy:</strong> ${v.insurance.provider} (Exp: ${v.insurance.expiry})</div>
-            <div><strong>PUC Certificate:</strong> ${v.puc.cert_no} (Status: ${v.puc.status})</div>
-          </div>
-        </div>
-
-        <!-- SECTION 2: USER & EMERGENCY CONTACTS -->
-        <div>
-          <h4 style="font-size: 13px; text-transform: uppercase; letter-spacing: 0.8px; color: #dc2626; margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
-            🚨 Registered Owner Emergency Contacts
-          </h4>
-          <div style="background: rgba(220, 38, 38, 0.05); border: 1px solid rgba(220, 38, 38, 0.25); border-radius: var(--radius-md); padding: 16px; display: flex; flex-direction: column; gap: 10px; font-size: 13px;">
-            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
-              <div><strong>Owner Phone:</strong> ${v.user_phone}</div>
-              <div><strong>Blood Group:</strong> <span class="badge badge-danger">🩸 ${u.blood_group || 'N/A'}</span></div>
-              <div><strong>Emergency Contact Name:</strong> <strong>${ec.contact_name || 'N/A'}</strong></div>
-              <div><strong>Relationship:</strong> ${ec.relation || 'N/A'}</div>
-            </div>
-            <hr style="border: 0; border-top: 1px solid rgba(220, 38, 38, 0.15); margin: 6px 0;">
-            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
-              <div style="background: var(--bg-surface); padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-                <div style="font-size: 11px; color: var(--text-muted); font-weight: 700;">PRIMARY 1 (SMS/CALL)</div>
-                <div style="font-weight: 800; color: #dc2626; margin-top: 2px;">${ec.primary_1 || 'N/A'}</div>
-              </div>
-              <div style="background: var(--bg-surface); padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-                <div style="font-size: 11px; color: var(--text-muted); font-weight: 700;">PRIMARY 2 (BACKUP)</div>
-                <div style="font-weight: 800; color: #dc2626; margin-top: 2px;">${ec.primary_2 || 'N/A'}</div>
-              </div>
-              <div style="background: var(--bg-surface); padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-                <div style="font-size: 11px; color: var(--text-muted); font-weight: 700;">PRIMARY 3 (ESCALATION)</div>
-                <div style="font-weight: 800; color: #dc2626; margin-top: 2px;">${ec.primary_3 || 'N/A'}</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    `;
-
-    document.getElementById('vehicleModalBody').innerHTML = html;
-    openModal('vehicleDetailsModal');
-  }
-</script>
 {% endblock %}
