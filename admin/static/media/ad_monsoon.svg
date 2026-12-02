@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320">
+  <defs>
+    <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#027102"/>
+      <stop offset="100%" stop-color="#0A0A0A"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="320" rx="18" fill="url(#g1)"/>
+  <circle cx="540" cy="70" r="95" fill="#16A34A" opacity="0.22"/>
+  <circle cx="90" cy="280" r="110" fill="#22C55E" opacity="0.14"/>
+  <text x="40" y="92" fill="#86EFAC" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="2">MANA VAHANAMITRA CAMPAIGN</text>
+  <text x="40" y="150" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="800">Monsoon Safe Drive</text>
+  <text x="40" y="192" fill="#E5E7EB" font-family="Segoe UI, Arial, sans-serif" font-size="20">Instant QR Emergency Alerts for Every Vehicle</text>
+  <rect x="40" y="226" width="190" height="44" rx="22" fill="#FFFFFF"/>
+  <text x="135" y="254" text-anchor="middle" fill="#027102" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="800">PROTECT NOW</text>
+</svg>

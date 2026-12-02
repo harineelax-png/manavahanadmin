@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320">
+  <defs>
+    <linearGradient id="g5" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0A0A0A"/>
+      <stop offset="100%" stop-color="#015901"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="320" rx="18" fill="url(#g5)"/>
+  <text x="40" y="95" fill="#4ADE80" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" letter-spacing="2">PARTNER PROTECTION</text>
+  <text x="40" y="148" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="800">Instant Insurance Renewal</text>
+  <text x="40" y="190" fill="#D1D5DB" font-family="Segoe UI, Arial, sans-serif" font-size="20">Zero Paperwork • PUC &amp; Policy Alerts</text>
+</svg>

@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+
+{% block title %}Promo Codes{% endblock %}
+{% block page_title %}Promotional Discount Engine{% endblock %}
+{% block page_subtitle %}Coupon Campaigns, Usage Limits, Checkout Discounts & Redemptions{% endblock %}
+
+{% block content %}
+<div class="card">
+  <!-- TOOLBAR -->
+  <div class="card-header">
+    <div class="table-toolbar" style="width: 100%; margin-bottom: 0;">
+      <div class="toolbar-left">
+        <!-- Search Box -->
+        <div class="search-box-wrapper">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+          <input type="text" class="search-input" placeholder="Search by promo code, discount amount, status...">
+        </div>
+
+        <!-- Filter Dropdown -->
+        <select class="filter-select">
+          <option value="all">All Promo Codes</option>
+          <option value="active">Active Coupons</option>
+          <option value="expired">Expired / Inactive</option>
+          <option value="today">Created Today</option>
+        </select>
+      </div>
+
+      <div class="toolbar-right">
+        <!-- Add Promo Code Button -->
+        <button class="btn btn-primary" onclick="openAddPromoModal()">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+          Create Promo Code
+        </button>
+
+        <!-- Download CSV Button -->
+        <button class="btn btn-secondary" onclick="exportTableToCSV('promoCodesTable', 'mana_promos_export')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+          Download CSV
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROMO CODES DATA TABLE -->
+  <div class="table-responsive">
+    <table class="data-table" id="promoCodesTable">
+      <thead>
+        <tr>
+          <th>S.No</th>
+          <th>Promo Code</th>
+          <th>Promo Amount</th>
+          <th>Minimum Plan Amount</th>
+          <th>Final Amount</th>
+          <th>Usage Limit</th>
+          <th>Used Count</th>
+          <th>Status</th>
+          <th>Start Date</th>
+          <th>End Date</th>
+          <th>Created</th>
+          <th class="no-export">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for promo in promo_codes %}
+        <tr data-date="{{ promo.created }}">
+          <td><strong>#{{ promo.sno }}</strong></td>
+          <td>
+            <div style="font-family: monospace; font-weight: 800; font-size: 14px; color: var(--brand-green); letter-spacing: 0.5px;">
+              {{ promo.promo_code }}
+            </div>
+          </td>
+          <td><strong style="color: #16a34a;">₹{{ promo.promo_amount }}</strong></td>
+          <td>₹{{ promo.min_plan_amount }}</td>
+          <td><strong>₹{{ promo.final_amount }}</strong></td>
+          <td>{{ promo.usage_limit }} Max</td>
+          <td>
+            <span class="badge badge-info">{{ promo.used_count }} Used</span>
+          </td>
+          <td>
+            {% if promo.status == 'Active' %}
+              <span class="badge badge-success"><span class="badge-dot"></span> Active</span>
+            {% elif promo.status == 'Expired' %}
+              <span class="badge badge-danger"><span class="badge-dot"></span> Expired</span>
+            {% else %}
+              <span class="badge badge-warning"><span class="badge-dot"></span> {{ promo.status }}</span>
+            {% endif %}
+          </td>
+          <td style="font-size: 12px;">{{ promo.start_date }}</td>
+          <td style="font-size: 12px;">{{ promo.end_date }}</td>
+          <td style="font-size: 12px; color: var(--text-muted);">{{ promo.created }}</td>
+          <td class="no-export">
+            <div style="display: flex; gap: 6px; flex-wrap: nowrap;">
+              <button class="btn btn-primary btn-sm" onclick='showPromoUsage({{ promo|tojson }})' title="View Usage History">
+                View Usage
+              </button>
+              <button class="btn btn-secondary btn-sm" onclick='openEditPromoModal({{ promo|tojson }})'>Edit</button>
+              <form method="POST" action="{{ url_for('delete_promo', promo_id=promo.id) }}" onsubmit="return confirm('Delete promo code {{ promo.promo_code }}?');" style="display: inline;">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- VIEW USAGE MODAL -->
+<!-- Fields: # | User | Plan | Vehicle | Promo Code | Discount (₹) | Plan Price (₹) | Final Amount (₹) | Used At -->
+<div class="modal-backdrop" id="promoUsageModal">
+  <div class="modal-card" style="max-width: 860px;">
+    <div class="modal-header">
+      <div class="modal-title" id="promoUsageModalTitle">Promo Code Redemptions & Usage Log</div>
+      <button type="button" class="btn btn-secondary btn-icon" onclick="closeModal('promoUsageModal')">&times;</button>
+    </div>
+    <div class="modal-body" style="padding: 16px 20px;">
+      <div class="table-responsive">
+        <table class="data-table" id="promoUsageTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>User</th>
+              <th>Plan</th>
+              <th>Vehicle</th>
+              <th>Promo Code</th>
+              <th>Discount (₹)</th>
+              <th>Plan Price (₹)</th>
+              <th>Final Amount (₹)</th>
+              <th>Used At</th>
+            </tr>
+          </thead>
+          <tbody id="promoUsageModalBody">
+            <!-- Injected by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="exportTableToCSV('promoUsageTable', 'promo_usage_breakdown')">Download Usage CSV</button>
+      <button type="button" class="btn btn-primary" onclick="closeModal('promoUsageModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD / EDIT PROMO CODE MODAL -->
+<div class="modal-backdrop" id="promoModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title" id="promoModalTitle">Create Promo Code</div>
+      <button type="button" class="btn btn-secondary btn-icon" onclick="closeModal('promoModal')">&times;</button>
+    </div>
+    <form method="POST" action="{{ url_for('save_promo') }}" id="promoForm">
+      <input type="hidden" name="promo_id" id="promo_id" value="">
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Promo Code</label>
+            <input type="text" name="promo_code" id="promo_code" class="form-control" placeholder="e.g. MONSOON200" style="text-transform: uppercase;" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Promo Discount (₹)</label>
+            <input type="number" name="promo_amount" id="promo_amount" class="form-control" placeholder="100" oninput="calculatePromoFinal()" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Minimum Plan Amount (₹)</label>
+            <input type="number" name="min_plan_amount" id="min_plan_amount" class="form-control" placeholder="399" oninput="calculatePromoFinal()" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Final Amount (₹)</label>
+            <input type="number" name="final_amount" id="final_amount" class="form-control" placeholder="299" readonly style="background: var(--bg-surface-elevated); font-weight: 700; color: var(--brand-green);">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Usage Limit</label>
+            <input type="number" name="usage_limit" id="promo_usage_limit" class="form-control" placeholder="500" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select name="status" id="promo_status" class="form-control">
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+              <option value="Expired">Expired</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Start Date</label>
+            <input type="date" name="start_date" id="promo_start_date" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">End Date</label>
+            <input type="date" name="end_date" id="promo_end_date" class="form-control" required>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('promoModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Promo Code</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  function calculatePromoFinal() {
+    const minPlan = parseFloat(document.getElementById('min_plan_amount').value) || 0;
+    const promoAmt = parseFloat(document.getElementById('promo_amount').value) || 0;
+    document.getElementById('final_amount').value = Math.max(0, minPlan - promoAmt);
+  }
+
+  function showPromoUsage(promo) {
+    document.getElementById('promoUsageModalTitle').innerText = `Usage History: ${promo.promo_code} (${promo.used_count} Redemptions)`;
+    const tbody = document.getElementById('promoUsageModalBody');
+    const usages = promo.usages || [];
+
+    if (usages.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding: 24px; color: var(--text-muted);">No users have redeemed this code yet.</td></tr>`;
+    } else {
+      let rows = '';
+      usages.forEach(u => {
+        rows += `
+          <tr>
+            <td><strong>#${u.sno}</strong></td>
+            <td><strong>${u.user}</strong></td>
+            <td><span class="badge badge-info">${u.plan}</span></td>
+            <td><code style="font-weight:700;">${u.vehicle}</code></td>
+            <td><strong style="color:var(--brand-green);">${u.promo_code}</strong></td>
+            <td><span class="badge badge-success">-₹${u.discount}</span></td>
+            <td>₹${u.plan_price}</td>
+            <td><strong style="color:var(--brand-green);">₹${u.final_amount}</strong></td>
+            <td style="font-size:12px; color:var(--text-muted);">${u.used_at}</td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = rows;
+    }
+    openModal('promoUsageModal');
+  }
+
+  function openAddPromoModal() {
+    document.getElementById('promoModalTitle').innerText = 'Create Promo Code';
+    document.getElementById('promo_id').value = '';
+    document.getElementById('promo_code').value = '';
+    document.getElementById('promo_amount').value = '100';
+    document.getElementById('min_plan_amount').value = '399';
+    document.getElementById('final_amount').value = '299';
+    document.getElementById('promo_usage_limit').value = '500';
+    document.getElementById('promo_status').value = 'Active';
+
+    const today = new Date().toISOString().slice(0, 10);
+    const future = new Date();
+    future.setDate(future.getDate() + 30);
+    document.getElementById('promo_start_date').value = today;
+    document.getElementById('promo_end_date').value = future.toISOString().slice(0, 10);
+    openModal('promoModal');
+  }
+
+  function openEditPromoModal(promo) {
+    document.getElementById('promoModalTitle').innerText = 'Edit Promo Code';
+    document.getElementById('promo_id').value = promo.id;
+    document.getElementById('promo_code').value = promo.promo_code;
+    document.getElementById('promo_amount').value = promo.promo_amount;
+    document.getElementById('min_plan_amount').value = promo.min_plan_amount;
+    document.getElementById('final_amount').value = promo.final_amount;
+    document.getElementById('promo_usage_limit').value = promo.usage_limit;
+    document.getElementById('promo_status').value = promo.status;
+    document.getElementById('promo_start_date').value = promo.start_date;
+    document.getElementById('promo_end_date').value = promo.end_date;
+    openModal('promoModal');
+  }
+</script>
+{% endblock %}

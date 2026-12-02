@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Plans{% endblock %}
+{% block page_title %}Subscription Protection Plans{% endblock %}
+{% block page_subtitle %}Manage QR Shield Annual & Multi-Year Protection Tiers{% endblock %}
+
+{% block content %}
+<div class="card">
+  <!-- TOOLBAR -->
+  <div class="card-header">
+    <div class="table-toolbar" style="width: 100%; margin-bottom: 0;">
+      <div class="toolbar-left">
+        <!-- Search Box -->
+        <div class="search-box-wrapper">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+          <input type="text" class="search-input" placeholder="Search plans by name, vehicle category, price...">
+        </div>
+
+        <!-- Filter Dropdown -->
+        <select class="filter-select">
+          <option value="all">All Vehicle Plans</option>
+          <option value="today">Created Today</option>
+          <option value="yesterday">Created Yesterday</option>
+        </select>
+      </div>
+
+      <div class="toolbar-right">
+        <!-- Add Plan Button -->
+        <button class="btn btn-primary" onclick="openAddPlanModal()">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+          Create New Plan
+        </button>
+
+        <!-- Download CSV Button -->
+        <button class="btn btn-secondary" onclick="exportTableToCSV('plansTable', 'mana_plans_export')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+          Download CSV
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLANS DATA TABLE -->
+  <div class="table-responsive">
+    <table class="data-table" id="plansTable">
+      <thead>
+        <tr>
+          <th>S.No</th>
+          <th>Name</th>
+          <th>Vehicle</th>
+          <th>MRP (₹)</th>
+          <th>Discount (₹)</th>
+          <th>Price (₹)</th>
+          <th>Duration</th>
+          <th>Created</th>
+          <th class="no-export">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for plan in plans %}
+        <tr data-date="{{ plan.created }}">
+          <td><strong>#{{ plan.sno }}</strong></td>
+          <td>
+            <div class="user-name-title">{{ plan.name }}</div>
+            <div class="user-subtitle">ID: PLN-{{ "%03d"|format(plan.id) }}</div>
+          </td>
+          <td><span class="badge badge-info">{{ plan.vehicle }}</span></td>
+          <td style="color: var(--text-muted); text-decoration: line-through;">₹{{ plan.mrp }}</td>
+          <td><span class="badge badge-success">-₹{{ plan.discount }}</span></td>
+          <td><strong style="color: var(--brand-green); font-size: 15px;">₹{{ plan.price }}</strong></td>
+          <td><span class="badge badge-warning">{{ plan.duration }}</span></td>
+          <td style="font-size: 12px; color: var(--text-muted);">{{ plan.created }}</td>
+          <td class="no-export">
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-secondary btn-sm" onclick='openEditPlanModal({{ plan|tojson }})'>Edit</button>
+              <form method="POST" action="{{ url_for('delete_plan', plan_id=plan.id) }}" onsubmit="return confirm('Delete this plan?');" style="display: inline;">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ADD / EDIT PLAN MODAL -->
+<div class="modal-backdrop" id="planModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title" id="planModalTitle">Create Plan</div>
+      <button type="button" class="btn btn-secondary btn-icon" onclick="closeModal('planModal')">&times;</button>
+    </div>
+    <form method="POST" action="{{ url_for('save_plan') }}" id="planForm">
+      <input type="hidden" name="plan_id" id="plan_id" value="">
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Plan Name</label>
+            <input type="text" name="name" id="plan_name" class="form-control" placeholder="e.g. 4W Smart Shield" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Vehicle Type</label>
+            <select name="vehicle" id="plan_vehicle" class="form-control">
+              <option value="2-Wheeler">2-Wheeler</option>
+              <option value="4-Wheeler">4-Wheeler</option>
+              <option value="EV (2W & 4W)">EV (2W & 4W)</option>
+              <option value="Commercial">Commercial</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">MRP (₹)</label>
+            <input type="number" name="mrp" id="plan_mrp" class="form-control" placeholder="999" oninput="calculatePlanPrice()" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Discount (₹)</label>
+            <input type="number" name="discount" id="plan_discount" class="form-control" placeholder="200" oninput="calculatePlanPrice()" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Final Selling Price (₹)</label>
+            <input type="number" name="price" id="plan_price" class="form-control" placeholder="799" readonly style="background: var(--bg-surface-elevated); font-weight: 700; color: var(--brand-green);">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Plan Duration</label>
+            <select name="duration" id="plan_duration" class="form-control">
+              <option value="1 Year">1 Year</option>
+              <option value="2 Years">2 Years</option>
+              <option value="3 Years">3 Years</option>
+              <option value="Lifetime Shield">Lifetime Shield</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('planModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Plan</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  function calculatePlanPrice() {
+    const mrp = parseFloat(document.getElementById('plan_mrp').value) || 0;
+    const disc = parseFloat(document.getElementById('plan_discount').value) || 0;
+    const finalPrice = Math.max(0, mrp - disc);
+    document.getElementById('plan_price').value = finalPrice;
+  }
+
+  function openAddPlanModal() {
+    document.getElementById('planModalTitle').innerText = 'Create Subscription Plan';
+    document.getElementById('plan_id').value = '';
+    document.getElementById('plan_name').value = '';
+    document.getElementById('plan_vehicle').value = '4-Wheeler';
+    document.getElementById('plan_mrp').value = '999';
+    document.getElementById('plan_discount').value = '200';
+    document.getElementById('plan_price').value = '799';
+    document.getElementById('plan_duration').value = '1 Year';
+    openModal('planModal');
+  }
+
+  function openEditPlanModal(plan) {
+    document.getElementById('planModalTitle').innerText = 'Edit Subscription Plan';
+    document.getElementById('plan_id').value = plan.id;
+    document.getElementById('plan_name').value = plan.name;
+    document.getElementById('plan_vehicle').value = plan.vehicle;
+    document.getElementById('plan_mrp').value = plan.mrp;
+    document.getElementById('plan_discount').value = plan.discount;
+    document.getElementById('plan_price').value = plan.price;
+    document.getElementById('plan_duration').value = plan.duration;
+    openModal('planModal');
+  }
+</script>
+{% endblock %}

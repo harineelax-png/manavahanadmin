@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Payment Settings{% endblock %}
+{% block page_title %}Payment Gateways & Controls{% endblock %}
+{% block page_subtitle %}Enable or Disable Payment Channels, UPI Modes, and Merchant Settings{% endblock %}
+
+{% block content %}
+<div class="card">
+  <!-- TOOLBAR -->
+  <div class="card-header">
+    <div class="table-toolbar" style="width: 100%; margin-bottom: 0;">
+      <div class="toolbar-left">
+        <!-- Search Box -->
+        <div class="search-box-wrapper">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+          <input type="text" class="search-input" placeholder="Search gateways, payment options, modes...">
+        </div>
+
+        <!-- Filter Dropdown -->
+        <select class="filter-select">
+          <option value="all">All Gateways & Options</option>
+          <option value="active">Enabled Options</option>
+          <option value="expired">Disabled Options</option>
+        </select>
+      </div>
+
+      <div class="toolbar-right">
+        <!-- Download CSV Button -->
+        <button class="btn btn-secondary" onclick="exportTableToCSV('paymentSettingsTable', 'mana_payment_gateways')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+          Download CSV
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAYMENT SETTINGS FORM / TABLE -->
+  <form method="POST" action="{{ url_for('update_payment_settings') }}">
+    <div class="table-responsive">
+      <table class="data-table" id="paymentSettingsTable">
+        <thead>
+          <tr>
+            <th>Payment Option</th>
+            <th>Category</th>
+            <th>Description & Policy</th>
+            <th>Environment Mode</th>
+            <th>Current Status</th>
+            <th class="no-export">Enable / Disable Switch</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for opt in settings %}
+          <tr>
+            <td>
+              <div class="user-name-title">{{ opt.name }}</div>
+              <div class="user-subtitle">Key: {{ opt.id }}</div>
+            </td>
+            <td><span class="badge badge-info">{{ opt.category }}</span></td>
+            <td style="max-width: 380px; font-size: 13px; color: var(--text-secondary);">
+              {{ opt.description }}
+            </td>
+            <td>
+              <select name="mode_{{ opt.id }}" class="filter-select" style="padding: 6px 10px; font-size: 12px;">
+                <option value="Live" {% if opt.mode == 'Live' %}selected{% endif %}>Live Production</option>
+                <option value="Sandbox" {% if opt.mode == 'Sandbox' %}selected{% endif %}>Sandbox Testing</option>
+                <option value="Disabled" {% if opt.mode == 'Disabled' %}selected{% endif %}>Deactivated</option>
+              </select>
+            </td>
+            <td>
+              {% if opt.enabled %}
+                <span class="badge badge-success"><span class="badge-dot"></span> Active</span>
+              {% else %}
+                <span class="badge badge-danger"><span class="badge-dot"></span> Disabled</span>
+              {% endif %}
+            </td>
+            <td class="no-export">
+              <label class="switch" title="Toggle {{ opt.name }}">
+                <input type="checkbox" name="enabled_{{ opt.id }}" value="1" {% if opt.enabled %}checked{% endif %} onchange="this.form.submit()">
+                <span class="slider"></span>
+              </label>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div style="padding: 16px 24px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; background: var(--bg-surface-elevated);">
+      <button type="submit" class="btn btn-primary">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        Save All Payment Configurations
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

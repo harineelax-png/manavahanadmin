@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320">
+  <defs>
+    <linearGradient id="g4" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#027102"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="320" rx="18" fill="url(#g4)"/>
+  <rect x="40" y="42" width="120" height="30" rx="15" fill="#EF4444" opacity="0.28"/>
+  <text x="100" y="62" text-anchor="middle" fill="#FCA5A5" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">VIDEO AD • 0:45</text>
+  <text x="40" y="132" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="800">Emergency SOS Demo</text>
+  <text x="40" y="170" fill="#D1D5DB" font-family="Segoe UI, Arial, sans-serif" font-size="18">One Scan Alerts Primary 1, 2 &amp; 3 Contacts</text>
+  <circle cx="515" cy="160" r="34" fill="#FFFFFF"/>
+  <polygon points="505,144 505,176 533,160" fill="#027102"/>
+</svg>

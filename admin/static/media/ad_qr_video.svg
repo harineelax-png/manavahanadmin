@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320">
+  <defs>
+    <linearGradient id="g2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#091E09"/>
+      <stop offset="55%" stop-color="#027102"/>
+      <stop offset="100%" stop-color="#15803D"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="320" rx="18" fill="url(#g2)"/>
+  <rect x="40" y="42" width="120" height="30" rx="15" fill="#22C55E" opacity="0.28"/>
+  <text x="100" y="62" text-anchor="middle" fill="#BBF7D0" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">VIDEO AD • 0:30</text>
+  <text x="40" y="130" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="800">Smart QR Shield</text>
+  <text x="40" y="168" fill="#DCFCE7" font-family="Segoe UI, Arial, sans-serif" font-size="18">Scan • Alert Family • Protect Privacy</text>
+  <circle cx="515" cy="160" r="46" fill="#FFFFFF" opacity="0.18">
+    <animate attributeName="r" values="44;52;44" dur="2s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="515" cy="160" r="34" fill="#FFFFFF"/>
+  <polygon points="505,144 505,176 533,160" fill="#027102"/>
+</svg>

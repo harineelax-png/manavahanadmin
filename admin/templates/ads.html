@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Advertisements{% endblock %}
+{% block page_title %}Advertisement Campaigns{% endblock %}
+{% block page_subtitle %}Manage Marketing Banners, Video Walkthroughs & Onboarding Ads{% endblock %}
+
+{% block content %}
+<div class="card">
+  <!-- TOOLBAR -->
+  <div class="card-header">
+    <div class="table-toolbar" style="width: 100%; margin-bottom: 0;">
+      <div class="toolbar-left">
+        <!-- Search Box -->
+        <div class="search-box-wrapper">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+          <input type="text" class="search-input" placeholder="Search ads by title, media type, placement...">
+        </div>
+
+        <!-- Filter Dropdown -->
+        <select class="filter-select">
+          <option value="all">All Statuses</option>
+          <option value="active">Active Ads</option>
+          <option value="today">Created Today</option>
+          <option value="yesterday">Created Yesterday</option>
+        </select>
+      </div>
+
+      <div class="toolbar-right">
+        <!-- Add New Ad Button -->
+        <button class="btn btn-primary" onclick="openAddAdModal()">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+          Create New Ad
+        </button>
+
+        <!-- Download CSV Button -->
+        <button class="btn btn-secondary" onclick="exportTableToCSV('adsTable', 'mana_advertisements_export')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+          Download CSV
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADS DATA TABLE -->
+  <div class="table-responsive">
+    <table class="data-table" id="adsTable">
+      <thead>
+        <tr>
+          <th>Media Preview</th>
+          <th>Ad Title</th>
+          <th>Media Type</th>
+          <th>Placement Slot</th>
+          <th>Click Engagement</th>
+          <th>Status</th>
+          <th>Created Date</th>
+          <th class="no-export">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ad in ads %}
+        <tr data-date="{{ ad.created_at }}">
+          <td>
+            <div style="width: 100px; height: 50px; border-radius: var(--radius-sm); overflow: hidden; background: #000; display: flex; align-items: center; justify-content: center; position: relative;">
+              <img src="{{ ad.media_url }}" alt="{{ ad.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+              {% if ad.media_type == 'Video' %}
+                <div style="position: absolute; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center;">
+                  <span style="color: #fff; font-size: 14px;">▶</span>
+                </div>
+              {% endif %}
+            </div>
+          </td>
+          <td>
+            <strong>{{ ad.title }}</strong>
+            {% if ad.duration %}<div style="font-size: 11px; color: var(--text-muted);">Duration: {{ ad.duration }}</div>{% endif %}
+          </td>
+          <td>
+            <span class="badge {% if ad.media_type == 'Video' %}badge-danger{% else %}badge-info{% endif %}">
+              {{ ad.media_type }}
+            </span>
+          </td>
+          <td><strong>{{ ad.placement }}</strong></td>
+          <td>{{ "{:,}".format(ad.clicks) }} Clicks</td>
+          <td>
+            {% if ad.status == 'Active' %}
+              <span class="badge badge-success"><span class="badge-dot"></span> Active</span>
+            {% else %}
+              <span class="badge badge-warning"><span class="badge-dot"></span> Paused</span>
+            {% endif %}
+          </td>
+          <td style="font-size: 12px; color: var(--text-muted);">{{ ad.created_at }}</td>
+          <td class="no-export">
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-secondary btn-sm" onclick='openEditAdModal({{ ad|tojson }})'>Edit</button>
+              <form method="POST" action="{{ url_for('delete_ad', ad_id=ad.id) }}" onsubmit="return confirm('Delete this advertisement campaign?');" style="display: inline;">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ADD / EDIT AD MODAL -->
+<div class="modal-backdrop" id="adModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title" id="adModalTitle">Create New Advertisement</div>
+      <button type="button" class="btn btn-secondary btn-icon" onclick="closeModal('adModal')">&times;</button>
+    </div>
+    <form method="POST" action="{{ url_for('save_ad') }}" id="adForm">
+      <input type="hidden" name="ad_id" id="ad_id" value="">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Ad Title / Campaign Name</label>
+          <input type="text" name="title" id="ad_title" class="form-control" placeholder="e.g. Monsoon QR Safety Drive" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Media Type</label>
+            <select name="media_type" id="ad_media_type" class="form-control">
+              <option value="Image">Image Banner</option>
+              <option value="Video">Video Ad (MP4 / Short)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Placement Slot</label>
+            <select name="placement" id="ad_placement" class="form-control">
+              <option value="Home Banner Top">Home Banner Top</option>
+              <option value="Onboarding Carousel">Onboarding Carousel</option>
+              <option value="Plans Page Banner">Plans Page Banner</option>
+              <option value="Vehicle Details Footer">Vehicle Details Footer</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Media Asset</label>
+            <select name="media_url" id="ad_media_url" class="form-control">
+              <option value="/static/media/ad_monsoon.svg">Monsoon Campaign Banner</option>
+              <option value="/static/media/ad_qr_video.svg">Smart QR Shield (Video)</option>
+              <option value="/static/media/ad_ev_offer.svg">EV Owner Shield Banner</option>
+              <option value="/static/media/ad_sos_video.svg">Emergency SOS Demo (Video)</option>
+              <option value="/static/media/ad_insurance.svg">Instant Insurance Renewal</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select name="status" id="ad_status" class="form-control">
+              <option value="Active">Active</option>
+              <option value="Paused">Paused</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('adModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Advertisement</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  function openAddAdModal() {
+    document.getElementById('adModalTitle').innerText = 'Create New Advertisement';
+    document.getElementById('ad_id').value = '';
+    document.getElementById('ad_title').value = '';
+    document.getElementById('ad_media_type').value = 'Image';
+    document.getElementById('ad_placement').value = 'Home Banner Top';
+    document.getElementById('ad_status').value = 'Active';
+    openModal('adModal');
+  }
+
+  function openEditAdModal(ad) {
+    document.getElementById('adModalTitle').innerText = 'Edit Advertisement';
+    document.getElementById('ad_id').value = ad.id;
+    document.getElementById('ad_title').value = ad.title;
+    document.getElementById('ad_media_type').value = ad.media_type;
+    document.getElementById('ad_placement').value = ad.placement;
+    document.getElementById('ad_media_url').value = ad.media_url;
+    document.getElementById('ad_status').value = ad.status;
+    openModal('adModal');
+  }
+</script>
+{% endblock %}

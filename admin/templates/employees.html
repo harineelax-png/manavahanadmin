@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}Employees{% endblock %}
+{% block page_title %}Employee & Staff Directory{% endblock %}
+{% block page_subtitle %}Manage Portal Administrators, Support Staff, Roles & Access Credentials{% endblock %}
+
+{% block content %}
+<div class="card">
+  <!-- TOOLBAR -->
+  <div class="card-header">
+    <div class="table-toolbar" style="width: 100%; margin-bottom: 0;">
+      <div class="toolbar-left">
+        <!-- Search Box -->
+        <div class="search-box-wrapper">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+          <input type="text" class="search-input" placeholder="Search by emp code, name, phone, mail, role...">
+        </div>
+
+        <!-- Filter Dropdown -->
+        <select class="filter-select">
+          <option value="all">All Roles & Staff</option>
+          <option value="today">Created Today</option>
+          <option value="yesterday">Created Yesterday</option>
+        </select>
+      </div>
+
+      <div class="toolbar-right">
+        <!-- Add Employee Button -->
+        <button class="btn btn-primary" onclick="openAddEmpModal()">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+          Add Employee
+        </button>
+
+        <!-- Download CSV Button -->
+        <button class="btn btn-secondary" onclick="exportTableToCSV('employeesTable', 'mana_employees_export')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+          Download CSV
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMPLOYEES DATA TABLE -->
+  <div class="table-responsive">
+    <table class="data-table" id="employeesTable">
+      <thead>
+        <tr>
+          <th>Emp Code</th>
+          <th>Full Name</th>
+          <th>Phone Number</th>
+          <th>Email Address</th>
+          <th>Password</th>
+          <th>Role / Department</th>
+          <th class="no-export">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for emp in employees %}
+        <tr data-date="{{ emp.created_at }}">
+          <td>
+            <span class="badge badge-info" style="font-family: monospace; font-size: 12px; font-weight: 700;">
+              {{ emp.emp_code }}
+            </span>
+          </td>
+          <td>
+            <div class="user-name-title">{{ emp.name }}</div>
+            <div class="user-subtitle">Joined: {{ emp.created_at }}</div>
+          </td>
+          <td><strong>{{ emp.number }}</strong></td>
+          <td>{{ emp.mail }}</td>
+          <td>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span class="masked-pass" id="pass-{{ emp.id }}" data-pass="{{ emp.password }}" style="font-family: monospace; font-size: 13px;">••••••••</span>
+              <button type="button" class="btn btn-secondary btn-icon" style="width: 26px; height: 26px;" onclick="togglePassVisibility('{{ emp.id }}')" title="Show / Hide Password">
+                👁
+              </button>
+            </div>
+          </td>
+          <td><span class="badge badge-success">{{ emp.role }}</span></td>
+          <td class="no-export">
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-secondary btn-sm" onclick='openEditEmpModal({{ emp|tojson }})'>Edit</button>
+              <form method="POST" action="{{ url_for('delete_employee', emp_id=emp.id) }}" onsubmit="return confirm('Remove this employee?');" style="display: inline;">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ADD / EDIT EMPLOYEE MODAL -->
+<div class="modal-backdrop" id="empModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title" id="empModalTitle">Add New Employee</div>
+      <button type="button" class="btn btn-secondary btn-icon" onclick="closeModal('empModal')">&times;</button>
+    </div>
+    <form method="POST" action="{{ url_for('save_employee') }}" id="empForm">
+      <input type="hidden" name="emp_id" id="emp_id" value="">
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Employee Code</label>
+            <input type="text" name="emp_code" id="emp_code" class="form-control" placeholder="e.g. MV-EMP-006" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" name="name" id="emp_name" class="form-control" placeholder="e.g. Rahul Sharma" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Phone Number</label>
+            <input type="text" name="number" id="emp_number" class="form-control" placeholder="+91 98000 00000" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" name="mail" id="emp_mail" class="form-control" placeholder="rahul.s@vahanamitra.in" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Access Password</label>
+            <input type="text" name="password" id="emp_password" class="form-control" placeholder="Secure Password" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Role / Designation</label>
+            <select name="role" id="emp_role" class="form-control">
+              <option value="Operations Lead">Operations Lead</option>
+              <option value="Support Executive">Support Executive</option>
+              <option value="Fleet Onboarding">Fleet Onboarding</option>
+              <option value="Finance & Billing">Finance & Billing</option>
+              <option value="QR Dispatch Manager">QR Dispatch Manager</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('empModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Employee</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  function togglePassVisibility(id) {
+    const el = document.getElementById('pass-' + id);
+    if (!el) return;
+    const realPass = el.getAttribute('data-pass');
+    if (el.innerText === '••••••••') {
+      el.innerText = realPass;
+      el.style.color = 'var(--brand-green)';
+      el.style.fontWeight = '700';
+    } else {
+      el.innerText = '••••••••';
+      el.style.color = '';
+      el.style.fontWeight = '';
+    }
+  }
+
+  function openAddEmpModal() {
+    document.getElementById('empModalTitle').innerText = 'Add New Employee';
+    document.getElementById('emp_id').value = '';
+    document.getElementById('emp_code').value = 'MV-EMP-0' + Math.floor(10 + Math.random() * 90);
+    document.getElementById('emp_name').value = '';
+    document.getElementById('emp_number').value = '+91 ';
+    document.getElementById('emp_mail').value = '';
+    document.getElementById('emp_password').value = 'MV@' + Math.floor(1000 + Math.random() * 9000);
+    document.getElementById('emp_role').value = 'Support Executive';
+    openModal('empModal');
+  }
+
+  function openEditEmpModal(emp) {
+    document.getElementById('empModalTitle').innerText = 'Edit Employee';
+    document.getElementById('emp_id').value = emp.id;
+    document.getElementById('emp_code').value = emp.emp_code;
+    document.getElementById('emp_name').value = emp.name;
+    document.getElementById('emp_number').value = emp.number;
+    document.getElementById('emp_mail').value = emp.mail;
+    document.getElementById('emp_password').value = emp.password;
+    document.getElementById('emp_role').value = emp.role;
+    openModal('empModal');
+  }
+</script>
+{% endblock %}

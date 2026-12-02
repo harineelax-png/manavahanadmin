@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320">
+  <defs>
+    <linearGradient id="g3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#064E3B"/>
+      <stop offset="100%" stop-color="#027102"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="320" rx="18" fill="url(#g3)"/>
+  <text x="40" y="95" fill="#A7F3D0" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" letter-spacing="2">GREEN MOBILITY SPECIAL</text>
+  <text x="40" y="148" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="800">EV Owner Shield Offer</text>
+  <text x="40" y="190" fill="#D1FAE5" font-family="Segoe UI, Arial, sans-serif" font-size="20">Use Code EVGREEN150 • Save ₹150 Today</text>
+  <rect x="40" y="222" width="180" height="42" rx="10" fill="#10B981"/>
+  <text x="130" y="249" text-anchor="middle" fill="#052E16" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="800">CLAIM EV PLAN</text>
+</svg>
